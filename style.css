@@ -908,233 +908,112 @@ footer {
     }
 }
 
-/* ==========================================
-   EVENTSPHERE - PREMIUM DISCOVERY UI
-   ========================================== */
-
-:root {
-    --card-radius: 20px;
-    --card-shadow: 0 8px 28px rgba(23, 43, 67, 0.07);
-}
-
-/* Automatic discovery layout */
-
-.automatic-discovery {
-    padding: 90px 7%;
-    background: #f7f9fc;
-}
-
-.automatic-discovery > .section-heading {
-    margin-bottom: 55px;
-}
-
-.discovery-category {
-    margin-bottom: 65px;
-}
-
-.discovery-heading {
-    margin-bottom: 25px;
-}
-
-.discovery-heading h3 {
-    font-size: 30px;
-    letter-spacing: -0.8px;
-    color: var(--ink);
-}
-
-.discovery-count {
-    padding: 10px 17px;
-    background: white;
-    border: 1px solid #e9edf2;
-    border-radius: 30px;
-}
-
-/* Event card grid */
-
-.discovery-category .event-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 25px;
-    align-items: stretch;
-}
-
-/* Premium cards */
-
-.discovery-event-card {
-    border: 1px solid #e9edf2;
-    border-radius: var(--card-radius);
-    background: white;
-    overflow: hidden;
-    box-shadow: var(--card-shadow);
-    transition: transform .25s ease, box-shadow .25s ease;
-    min-width: 0;
-}
-
-.discovery-event-card:hover {
-    transform: translateY(-7px);
-    box-shadow: 0 18px 40px rgba(23, 43, 67, .12);
-}
-
-/* Image area */
-
+/* DISCOVERY CARD ART — branded fallback when a feed has no poster */
 .discovery-event-card .event-image-wrap {
-    height: 215px;
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(135deg, #ffede2, #f8d9c8);
+    height: 205px;
+    flex-shrink: 0;
+    background: #172b43;
 }
-
-.discovery-event-card .event-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform .4s ease;
-}
-
-.discovery-event-card:hover .event-image {
-    transform: scale(1.06);
-}
-
-/* Better fallback artwork */
 
 .discovery-event-card .event-placeholder {
-    height: 100%;
-    width: 100%;
-    background:
-        radial-gradient(circle at 80% 20%, #ffffff80, transparent 30%),
-        linear-gradient(135deg, #fff0e7, #f5d9c8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 15px;
-    color: #a74e2c;
-}
-
-.event-placeholder-icon {
-    font-size: 55px;
-}
-
-/* Card content */
-
-.discovery-event-card .event-content {
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 285px;
-}
-
-.discovery-event-card .event-category {
-    display: inline-flex;
-    align-self: flex-start;
-    background: #fff0e7;
-    color: #d94e1c;
-    border-radius: 30px;
-    padding: 7px 13px;
-    font-size: 11px;
-    font-weight: 800;
-    margin-bottom: 14px;
-}
-
-.discovery-event-card h3 {
-    font-size: 19px;
-    line-height: 1.45;
-    color: var(--ink);
-    margin-bottom: 17px;
-    min-height: 55px;
-}
-
-.discovery-event-card p {
-    font-size: 13px;
-    line-height: 1.6;
-    color: #687789;
-    margin-bottom: 9px;
-    overflow-wrap: anywhere;
-}
-
-/* View event button */
-
-.discovery-event-card .primary-button {
-    margin-top: auto;
-    width: 100%;
-    min-height: 48px;
-    border-radius: 11px;
-    font-size: 14px;
-    font-weight: 700;
-}
-
-/* Attribution */
-
-.discovery-attribution {
-    margin-top: 18px;
-    font-size: 12px;
-    color: var(--muted);
-}
-
-/* Music widget outer container */
-
-#musicEventsGrid {
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    box-shadow: var(--card-shadow);
-    background: white;
+    position: relative;
+    isolation: isolate;
     overflow: hidden;
-    padding: 0;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 7px;
+    padding: 24px;
+    text-align: left;
+    letter-spacing: normal;
+    color: #fff;
+    background:
+        radial-gradient(circle at 82% 18%, #ffffff30 0 2px, transparent 3px),
+        radial-gradient(circle at 76% 30%, #ffffff22 0 3px, transparent 4px),
+        linear-gradient(135deg, #263f5c, #15263b 72%);
 }
 
-/* Last updated */
-
-.discovery-updated {
-    margin-top: 10px;
-    padding: 12px 18px;
-    border-radius: 10px;
-    background: #edf2f7;
-    color: #526477;
+.discovery-event-card .event-placeholder::before,
+.discovery-event-card .event-placeholder::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border: 1px solid #ffffff24;
+    border-radius: 50%;
+    width: 190px;
+    height: 190px;
+    right: -48px;
+    top: -92px;
 }
 
-/* Existing event cards */
-
-.event-card {
-    border-radius: 18px;
-    box-shadow: 0 5px 22px rgba(23, 43, 67, .05);
+.discovery-event-card .event-placeholder::after {
+    width: 135px;
+    height: 135px;
+    right: 4px;
+    top: -62px;
 }
 
-.event-card:hover {
-    box-shadow: 0 15px 35px rgba(23, 43, 67, .11);
+.discovery-event-card .event-placeholder-technical {
+    background: linear-gradient(135deg, #244d68, #172b43 75%);
 }
 
-/* Responsive */
-
-@media (max-width: 1050px) {
-    .discovery-category .event-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+.discovery-event-card .event-placeholder-hackathon {
+    background: linear-gradient(135deg, #7b3f35, #32233f 75%);
 }
 
-@media (max-width: 650px) {
-    .automatic-discovery {
-        padding: 55px 5%;
-    }
+.discovery-event-card .event-art-1 { filter: saturate(1.12); }
+.discovery-event-card .event-art-2 { background-color: #263b55; }
+.discovery-event-card .event-art-3 { filter: hue-rotate(18deg) saturate(1.08); }
 
-    .discovery-category {
-        margin-bottom: 45px;
-    }
+.discovery-event-card .event-placeholder-icon {
+    position: absolute;
+    top: 22px;
+    right: 25px;
+    font-size: 46px;
+    filter: drop-shadow(0 8px 14px #00000035);
+}
 
-    .discovery-category .event-grid {
-        grid-template-columns: 1fr;
-        gap: 20px;
-    }
+.discovery-event-card .event-placeholder-label {
+    color: #ffc3a5;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
 
+.discovery-event-card .event-placeholder-title {
+    display: block;
+    max-width: 88%;
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(16px, 2vw, 22px);
+    line-height: 1.25;
+    font-weight: 800;
+    text-wrap: balance;
+}
+
+/* MUSIC FEED — keep the third-party widget contained and visually integrated */
+#musicEventsGrid {
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(23, 43, 67, 0.045);
+    background: #fff;
+}
+
+#musicEventsGrid [data-city2go-widget] {
+    width: 100%;
+    min-height: 300px;
+    color-scheme: light;
+}
+
+#musicEventsGrid iframe {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    border: 0;
+}
+
+@media (max-width: 520px) {
     .discovery-event-card .event-image-wrap {
         height: 210px;
     }
-
-    .discovery-event-card .event-content {
-        min-height: 260px;
-    }
-
-    .discovery-heading h3 {
-        font-size: 25px;
+    .discovery-event-card .event-placeholder {
+        padding: 20px;
     }
 }
