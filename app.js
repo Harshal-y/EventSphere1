@@ -495,6 +495,20 @@ eventGrid.addEventListener("click", async event => {
     if (!selectedEvent) {
         return;
     }
+    if (selectedEvent.externalUrl) {
+    const url = new URL(selectedEvent.externalUrl);
+
+    if (url.protocol !== "https:") return;
+
+    sessionStorage.setItem(
+        "pendingExternalEvent",
+        selectedEvent.id
+    );
+
+    window.open(url.href, "_blank", "noopener,noreferrer");
+
+    return;
+    }
 
 
     /* RESET FORM BEFORE SETTING EVENT ID */
