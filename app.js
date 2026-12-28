@@ -24,6 +24,9 @@ const externalYesButton = document.getElementById("externalYes");
 const externalNoButton = document.getElementById("externalNo");
 
 let allEvents = [];
+let supabaseEvents = [];
+let discoveryEvents = [];
+
 let externalPageWasHidden = false;
 
 /* ESCAPE HTML */
@@ -42,7 +45,10 @@ function formatDate(value) {
     if (!value) return "Date to be announced";
 
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "Date to be announced";
+
+    if (Number.isNaN(date.getTime())) {
+        return "Date to be announced";
+    }
 
     return new Intl.DateTimeFormat("en-IN", {
         dateStyle: "medium",
@@ -53,6 +59,7 @@ function formatDate(value) {
 /* FORMAT PRICE */
 function formatPrice(price) {
     const amount = Number(price || 0);
+
     if (amount === 0) return "Free";
 
     return new Intl.NumberFormat("en-IN", {
@@ -62,8 +69,53 @@ function formatPrice(price) {
     }).format(amount);
 }
 
+/* UPDATE CATEGORY DROPDOWN */
+function updateCategoryFilter() {
+    const previousCategory = categoryFilter.value;
+
+    const categories = [
+        ...new Set(
+            allEvents
+                .map(event => event.category)
+                .filter(Boolean)
+        )
+    ].sort();
+
+    categoryFilter.innerHTML = `
+        <option value="all">All Categories</option>
+        ${categories.map(category => `
+            <option value="${safe(category)}">
+                ${safe(category)}
+            </option>
+        `).join("")}
+    `;
+
+    if (categories.includes(previousCategory)) {
+        categoryFilter.value = previousCategory;
+    }
+}
+
+/* COMBINE SUPABASE AND AUTOMATIC FEED EVENTS */
+function updateAllEvents() {
+    allEvents = [
+        ...supabaseEvents,
+        ...discoveryEvents
+    ];
+
+    updateCategoryFilter();
+    renderEvents();
+}
+
+/* RECEIVE AUTOMATIC DISCOVERY EVENTS */
+window.addEventListener("eventSphereDiscoveryUpdated", event => {
+    discoveryEvents = event.detail?.events || [];
+    updateAllEvents();
+});
+
 /* RENDER EVENT CARDS */
 function renderEvents() {
+    if (!eventGrid) return;
+
     const search = searchInput.value.trim().toLowerCase();
     const selectedCategory = categoryFilter.value;
 
@@ -77,6 +129,7 @@ function renderEvents() {
         ].join(" ").toLowerCase();
 
         const matchesSearch = searchableText.includes(search);
+
         const matchesCategory =
             selectedCategory === "all" ||
             event.category === selectedCategory;
@@ -130,6 +183,7 @@ function renderEvents() {
                         <span>
                             ${safe(event.venue)}, ${safe(event.city)}
                         </span>
+
                         <span class="event-price">
                             ${safe(formatPrice(event.price))}
                         </span>
@@ -181,7 +235,7 @@ async function loadEvents() {
 
         if (error) throw error;
 
-        allEvents = (data || []).map(event => ({
+        supabaseEvents = (data || []).map(event => ({
             id: event.id,
             title: event.title,
             description: event.description,
@@ -198,34 +252,31 @@ async function loadEvents() {
             externalUrl: event.external_url
         }));
 
-        const categories = [
-            ...new Set(
-                allEvents
-                    .map(event => event.category)
-                    .filter(Boolean)
-            )
-        ].sort();
+        // Get feed events that may have loaded before Supabase
+        discoveryEvents =
+            window.eventSphereDiscoveryEvents || [];
 
-        categoryFilter.innerHTML = `
-            <option value="all">All Categories</option>
-            ${categories.map(category => `
-                <option value="${safe(category)}">
-                    ${safe(category)}
-                </option>
-            `).join("")}
-        `;
+        updateAllEvents();
 
-        renderEvents();
     } catch (error) {
         console.error("Supabase event loading error:", error);
 
-        eventGrid.innerHTML = `
-            <div class="empty-state">
-                <h3>Unable to load events</h3>
-                <p>${safe(error.message)}</p>
-                <p>Please check your Supabase connection and permissions.</p>
-            </div>
-        `;
+        // Still show automatic feed events if Supabase fails
+        discoveryEvents =
+            window.eventSphereDiscoveryEvents || [];
+
+        supabaseEvents = [];
+        updateAllEvents();
+
+        if (allEvents.length === 0) {
+            eventGrid.innerHTML = `
+                <div class="empty-state">
+                    <h3>Unable to load events</h3>
+                    <p>${safe(error.message)}</p>
+                    <p>Please check your Supabase connection and permissions.</p>
+                </div>
+            `;
+        }
     }
 }
 
@@ -236,6 +287,7 @@ async function loadUserDetails() {
     if (error) throw error;
 
     const user = data.user;
+
     if (!user) return null;
 
     const { data: profile, error: profileError } = await supabase
@@ -263,6 +315,7 @@ async function loadUserDetails() {
 /* OPEN REGISTRATION MODAL OR EXTERNAL WEBSITE */
 eventGrid.addEventListener("click", async event => {
     const button = event.target.closest("[data-event-id]");
+
     if (!button) return;
 
     const selectedEvent = allEvents.find(
@@ -296,11 +349,17 @@ eventGrid.addEventListener("click", async event => {
 
             if (!externalTab) {
                 sessionStorage.removeItem("pendingExternalEvent");
-                alert("Please allow pop-ups for EventSphere and try again.");
+
+                alert(
+                    "Please allow pop-ups for EventSphere and try again."
+                );
             }
+
         } catch (error) {
             console.error("External event URL error:", error);
+
             sessionStorage.removeItem("pendingExternalEvent");
+
             alert("The external registration link is invalid.");
         }
 
@@ -309,6 +368,7 @@ eventGrid.addEventListener("click", async event => {
 
     /* RESET FORM BEFORE SETTING EVENT ID */
     registrationForm.reset();
+
     eventIdInput.value = selectedEvent.id;
     modalEventTitle.textContent = selectedEvent.title;
 
@@ -318,6 +378,7 @@ eventGrid.addEventListener("click", async event => {
 
     attendeeNameInput.readOnly = true;
     attendeeEmailInput.readOnly = true;
+
     attendeeNameInput.value = "";
     attendeeEmailInput.value = "";
 
@@ -338,11 +399,10 @@ eventGrid.addEventListener("click", async event => {
     }
 });
 
-
 /* SHOW EXTERNAL CONFIRMATION WHEN USER RETURNS */
-
 function showExternalConfirmation() {
-    const pendingEvent = sessionStorage.getItem("pendingExternalEvent");
+    const pendingEvent =
+        sessionStorage.getItem("pendingExternalEvent");
 
     if (
         externalPageWasHidden &&
@@ -355,17 +415,16 @@ function showExternalConfirmation() {
     }
 }
 
-/* Detect when EventSphere loses focus */
+/* DETECT WHEN EVENTSPHERE LOSES FOCUS */
 window.addEventListener("blur", () => {
     if (sessionStorage.getItem("pendingExternalEvent")) {
         externalPageWasHidden = true;
     }
 });
 
-/* Detect when user returns to EventSphere */
+/* DETECT WHEN USER RETURNS */
 window.addEventListener("focus", showExternalConfirmation);
 
-/* Additional tab visibility detection */
 document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
         if (sessionStorage.getItem("pendingExternalEvent")) {
@@ -376,10 +435,10 @@ document.addEventListener("visibilitychange", () => {
     }
 });
 
-
 /* CONFIRM EXTERNAL REGISTRATION */
 externalYesButton?.addEventListener("click", async () => {
-    const eventId = sessionStorage.getItem("pendingExternalEvent");
+    const eventId =
+        sessionStorage.getItem("pendingExternalEvent");
 
     if (!eventId) {
         externalConfirmDialog.close();
@@ -396,7 +455,10 @@ externalYesButton?.addEventListener("click", async () => {
         if (userError) throw userError;
 
         if (!userData.user) {
-            alert("Please log in to save your registration confirmation.");
+            alert(
+                "Please log in to save your registration confirmation."
+            );
+
             window.location.href = "login.html";
             return;
         }
@@ -412,18 +474,29 @@ externalYesButton?.addEventListener("click", async () => {
 
         if (!data?.success) {
             throw new Error(
-                data?.message || "Could not save your confirmation."
+                data?.message ||
+                "Could not save your confirmation."
             );
         }
 
         sessionStorage.removeItem("pendingExternalEvent");
         externalConfirmDialog.close();
 
-        alert("Your external registration confirmation has been saved!");
+        alert(
+            "Your external registration confirmation has been saved!"
+        );
 
     } catch (error) {
-        console.error("External registration confirmation error:", error);
-        alert(error.message || "Could not save your confirmation.");
+        console.error(
+            "External registration confirmation error:",
+            error
+        );
+
+        alert(
+            error.message ||
+            "Could not save your confirmation."
+        );
+
     } finally {
         externalYesButton.disabled = false;
         externalYesButton.textContent = "Yes, I registered!";
@@ -464,16 +537,24 @@ function addTelegramLink(url) {
         if (parsedUrl.protocol !== "https:") return;
 
         const link = document.createElement("a");
+
         link.href = parsedUrl.href;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.className = "telegram-link";
         link.textContent = "Join Event Telegram Community";
 
-        registrationResult.appendChild(document.createElement("br"));
+        registrationResult.appendChild(
+            document.createElement("br")
+        );
+
         registrationResult.appendChild(link);
+
     } catch (error) {
-        console.warn("Invalid Telegram invitation URL:", error);
+        console.warn(
+            "Invalid Telegram invitation URL:",
+            error
+        );
     }
 }
 
@@ -488,6 +569,7 @@ registrationForm.addEventListener("submit", async event => {
             "Invalid event. Please try again.",
             "error"
         );
+
         return;
     }
 
@@ -506,6 +588,7 @@ registrationForm.addEventListener("submit", async event => {
                 "Please sign in before registering for an event.",
                 "error"
             );
+
             window.location.href = "login.html";
             return;
         }
@@ -513,10 +596,12 @@ registrationForm.addEventListener("submit", async event => {
         attendeeNameInput.value = user.name;
         attendeeEmailInput.value = user.email;
 
-        const { data: registrationData, error: registrationError } =
-            await supabase.rpc("register_for_event", {
-                p_event_id: eventId
-            });
+        const {
+            data: registrationData,
+            error: registrationError
+        } = await supabase.rpc("register_for_event", {
+            p_event_id: eventId
+        });
 
         if (registrationError) throw registrationError;
 
@@ -550,20 +635,26 @@ registrationForm.addEventListener("submit", async event => {
             if (telegramLink) {
                 addTelegramLink(telegramLink);
             }
+
         } catch (telegramError) {
             console.warn(
                 "Telegram link unavailable:",
                 telegramError
             );
         }
+
     } catch (error) {
-        console.error("Supabase registration error:", error);
+        console.error(
+            "Supabase registration error:",
+            error
+        );
 
         showRegistrationResult(
             error.message ||
             "Registration failed. Please try again.",
             "error"
         );
+
     } finally {
         submitButton.disabled = false;
         submitButton.textContent = "Confirm Registration";
