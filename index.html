@@ -21,9 +21,10 @@
     </a>
 
 	<nav>
-	    <a href="#discover">Discover</a>
-	    <a href="#about">About</a>
-	</nav>
+    <a href="#discover">Discover</a>
+    <a href="#automatic-events">Explore Categories</a>
+    <a href="#about">About</a>
+    </nav>
 
 	<!-- Authentication buttons -->
 	<div class="auth-nav" id="authNav">
@@ -132,6 +133,81 @@
         </div>
 
     </section>
+	
+<!-- AUTOMATIC EVENT DISCOVERY -->
+
+<section class="automatic-discovery" id="automatic-events">
+
+    <div class="section-heading">
+        <div>
+            <span class="section-tag">POWERED BY LIVE EVENT FEEDS</span>
+            <h2>Explore What's Happening</h2>
+            <p>Discover upcoming experiences across Delhi NCR.</p>
+        </div>
+    </div>
+
+    <!-- MUSIC EVENTS -->
+
+    <div class="discovery-category">
+        <div class="discovery-heading">
+            <div>
+                <span class="section-tag">LIVE & ENTERTAINMENT</span>
+                <h3>Music Events</h3>
+                <p>Concerts, gigs and music festivals.</p>
+            </div>
+            <span class="discovery-count">Up to 6 events</span>
+        </div>
+
+        <div id="musicEventsGrid" class="event-grid">
+            <div class="loading">Loading music events...</div>
+        </div>
+
+        <div id="musicAttribution" class="discovery-attribution"></div>
+    </div>
+
+    <!-- TECHNICAL EVENTS -->
+
+    <div class="discovery-category">
+        <div class="discovery-heading">
+            <div>
+                <span class="section-tag">TECH & INNOVATION</span>
+                <h3>Technical Events</h3>
+                <p>Workshops, conferences and developer meetups.</p>
+            </div>
+            <span class="discovery-count">Up to 6 events</span>
+        </div>
+
+        <div id="technicalEventsGrid" class="event-grid">
+            <div class="loading">Loading technical events...</div>
+        </div>
+
+        <div id="technicalAttribution" class="discovery-attribution"></div>
+    </div>
+
+    <!-- HACKATHONS -->
+
+    <div class="discovery-category">
+        <div class="discovery-heading">
+            <div>
+                <span class="section-tag">BUILD & COMPETE</span>
+                <h3>Hackathons</h3>
+                <p>Build projects, compete and win opportunities.</p>
+            </div>
+            <span class="discovery-count">Up to 6 events</span>
+        </div>
+
+        <div id="hackathonEventsGrid" class="event-grid">
+            <div class="loading">Loading hackathons...</div>
+        </div>
+
+        <div id="hackathonAttribution" class="discovery-attribution"></div>
+    </div>
+
+    <p id="discoveryLastUpdated" class="discovery-updated">
+        Event feeds will refresh automatically.
+    </p>
+
+</section>
 
 
     <section class="community-section" id="about">
@@ -237,7 +313,7 @@
 </dialog>
 
 
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 <script type="module" src="js/auth-nav.js"></script>
 
 </body>
