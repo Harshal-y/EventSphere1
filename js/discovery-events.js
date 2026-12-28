@@ -105,16 +105,31 @@ function getValidEventUrl(event) {
 
 // Get event image from available feed fields
 function getEventImage(event) {
+    const imageObject = event.image && typeof event.image === "object"
+        ? event.image
+        : null;
+
+    const firstImage = Array.isArray(event.images)
+        ? event.images[0]
+        : null;
+
     const possibleImages = [
         event.image_url,
         event.image,
+        imageObject?.url,
         event.poster_url,
+        event.poster_image,
         event.banner_url,
+        event.banner,
         event.thumbnail_url,
         event.cover_image,
+        event.cover,
+        event.event_image,
         event.imageUrl,
         event.poster,
-        event.thumbnail
+        event.thumbnail,
+        firstImage?.url,
+        firstImage
     ];
 
     for (const image of possibleImages) {
@@ -137,23 +152,37 @@ function getEventImage(event) {
 }
 
 // Create fallback image
-function createImageFallback(category) {
+function createImageFallback(event, category) {
     const fallback = FALLBACK_DESIGNS[category] ||
         FALLBACK_DESIGNS.technical;
 
+    const title = String(event?.title || "Upcoming Event").trim();
+    const titleKey = [...title].reduce(
+        (total, character) => total + character.charCodeAt(0),
+        0
+    );
+
     const placeholder = document.createElement("div");
-    placeholder.className = "event-placeholder";
+    placeholder.className = `event-placeholder event-placeholder-${category} event-art-${titleKey % 4}`;
+
+    const glow = document.createElement("span");
+    glow.className = "event-art-glow";
+    glow.setAttribute("aria-hidden", "true");
 
     const icon = document.createElement("span");
     icon.className = "event-placeholder-icon";
     icon.textContent = fallback.icon;
+    icon.setAttribute("aria-hidden", "true");
 
     const label = document.createElement("span");
+    label.className = "event-placeholder-label";
     label.textContent = fallback.label;
 
-    placeholder.appendChild(icon);
-    placeholder.appendChild(label);
+    const eventTitle = document.createElement("strong");
+    eventTitle.className = "event-placeholder-title";
+    eventTitle.textContent = title.length > 48 ? `${title.slice(0, 45)}…` : title;
 
+    placeholder.append(glow, icon, label, eventTitle);
     return placeholder;
 }
 
@@ -166,7 +195,7 @@ function createEventImage(event, category) {
 
     if (!imageUrl) {
         wrapper.appendChild(
-            createImageFallback(category)
+            createImageFallback(event, category)
         );
 
         return wrapper;
@@ -182,7 +211,7 @@ function createEventImage(event, category) {
 
     image.addEventListener("error", () => {
         wrapper.replaceChildren(
-            createImageFallback(category)
+            createImageFallback(event, category)
         );
     }, { once: true });
 
@@ -198,7 +227,7 @@ function createDiscoveryCard(event, category) {
     if (!targetUrl) return null;
 
     const card = document.createElement("article");
-    card.className = "event-card discovery-event-card";
+    card.className = `event-card discovery-event-card discovery-${category}-card`;
 
     // Event image
     const imageWrapper = createEventImage(event, category);
