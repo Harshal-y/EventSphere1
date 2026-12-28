@@ -338,24 +338,44 @@ eventGrid.addEventListener("click", async event => {
     }
 });
 
+
 /* SHOW EXTERNAL CONFIRMATION WHEN USER RETURNS */
-document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-        externalPageWasHidden = true;
-        return;
-    }
+
+function showExternalConfirmation() {
+    const pendingEvent = sessionStorage.getItem("pendingExternalEvent");
 
     if (
-        document.visibilityState === "visible" &&
         externalPageWasHidden &&
-        sessionStorage.getItem("pendingExternalEvent") &&
+        pendingEvent &&
         externalConfirmDialog &&
         !externalConfirmDialog.open
     ) {
         externalPageWasHidden = false;
         externalConfirmDialog.showModal();
     }
+}
+
+/* Detect when EventSphere loses focus */
+window.addEventListener("blur", () => {
+    if (sessionStorage.getItem("pendingExternalEvent")) {
+        externalPageWasHidden = true;
+    }
 });
+
+/* Detect when user returns to EventSphere */
+window.addEventListener("focus", showExternalConfirmation);
+
+/* Additional tab visibility detection */
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+        if (sessionStorage.getItem("pendingExternalEvent")) {
+            externalPageWasHidden = true;
+        }
+    } else {
+        showExternalConfirmation();
+    }
+});
+
 
 /* CONFIRM EXTERNAL REGISTRATION */
 externalYesButton?.addEventListener("click", async () => {
