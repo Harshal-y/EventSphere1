@@ -306,7 +306,11 @@ async function loadEvents() {
 
                 capacity,
 
-                status
+                status,
+                
+                source,
+                
+                external_url
 
             `)
 
