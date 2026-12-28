@@ -1,12 +1,12 @@
 
 import { supabase } from "./supabase.js";
 
-// Page elements
+/* PAGE ELEMENTS */
 const registrationsList = document.getElementById("registrationsList");
 const registrationsMessage = document.getElementById("registrationsMessage");
 const refreshButton = document.getElementById("refreshRegistrationsButton");
 
-// Get current logged-in user
+/* GET CURRENT USER */
 async function getLoggedInUser() {
     const { data, error } = await supabase.auth.getUser();
 
@@ -18,7 +18,7 @@ async function getLoggedInUser() {
     return data.user;
 }
 
-// Format dates for display
+/* FORMAT DATE */
 function formatDate(dateValue) {
     if (!dateValue) return "Not available";
 
@@ -34,12 +34,12 @@ function formatDate(dateValue) {
     });
 }
 
-// Display messages
+/* DISPLAY MESSAGE */
 function showMessage(message) {
     registrationsMessage.textContent = message;
 }
 
-// Safely create text elements
+/* CREATE TEXT ELEMENT */
 function createTextElement(tag, className, text) {
     const element = document.createElement(tag);
     element.className = className;
@@ -47,13 +47,12 @@ function createTextElement(tag, className, text) {
     return element;
 }
 
-// Load registrations
+/* LOAD REGISTRATIONS */
 async function loadRegistrations() {
     registrationsList.replaceChildren();
     showMessage("Loading your registrations...");
 
     const user = await getLoggedInUser();
-
     if (!user) return;
 
     const { data, error } = await supabase
@@ -66,6 +65,7 @@ async function loadRegistrations() {
             attendee_email,
             status,
             registered_at,
+            registration_source,
             events (
                 id,
                 title,
@@ -102,14 +102,17 @@ async function loadRegistrations() {
             ? registration.events[0]
             : registration.events;
 
+        const isExternal =
+            registration.registration_source === "external";
+
         const card = document.createElement("div");
         card.className = "registration-card";
 
-        const title = createTextElement(
+        card.appendChild(createTextElement(
             "h3",
             "registration-title",
             event?.title || "Event details unavailable"
-        );
+        ));
 
         const status = createTextElement(
             "p",
@@ -123,8 +126,15 @@ async function loadRegistrations() {
                 : "status-cancelled"
         );
 
-        card.appendChild(title);
         card.appendChild(status);
+
+        card.appendChild(createTextElement(
+            "p",
+            "registration-detail",
+            isExternal
+                ? "Registration Type: External Website (User Confirmed)"
+                : "Registration Type: EventSphere"
+        ));
 
         if (event) {
             card.appendChild(createTextElement(
@@ -136,7 +146,11 @@ async function loadRegistrations() {
             card.appendChild(createTextElement(
                 "p",
                 "registration-detail",
-                `Venue: ${[event.venue, event.city].filter(Boolean).join(", ") || "Not specified"}`
+                `Venue: ${
+                    [event.venue, event.city]
+                        .filter(Boolean)
+                        .join(", ") || "Not specified"
+                }`
             ));
 
             card.appendChild(createTextElement(
@@ -151,7 +165,10 @@ async function loadRegistrations() {
                 `Registration Date: ${formatDate(registration.registered_at)}`
             ));
 
-            if (event.ticket_price !== null && event.ticket_price !== undefined) {
+            if (
+                event.ticket_price !== null &&
+                event.ticket_price !== undefined
+            ) {
                 card.appendChild(createTextElement(
                     "p",
                     "registration-detail",
@@ -166,8 +183,12 @@ async function loadRegistrations() {
             ));
         }
 
-        // Telegram community access
-        if (registration.status === "confirmed" && event) {
+        /* INTERNAL REGISTRATION: TELEGRAM ACCESS */
+        if (
+            !isExternal &&
+            registration.status === "confirmed" &&
+            event
+        ) {
             const telegramButton = document.createElement("button");
             telegramButton.type = "button";
             telegramButton.className = "auth-button";
@@ -187,37 +208,47 @@ async function loadRegistrations() {
 
                     const url = new URL(telegramUrl);
 
-                    if (url.protocol !== "https:" ||
-                        url.hostname !== "t.me") {
+                    if (
+                        url.protocol !== "https:" ||
+                        url.hostname !== "t.me"
+                    ) {
                         throw new Error("Invalid Telegram link.");
                     }
 
-                    window.open(url.href, "_blank", "noopener,noreferrer");
-
+                    window.open(
+                        url.href,
+                        "_blank",
+                        "noopener,noreferrer"
+                    );
                 } catch (error) {
                     console.error("Telegram link error:", error);
-                    alert("Telegram community link is not available right now.");
+                    alert(
+                        "Telegram community link is not available right now."
+                    );
                 } finally {
                     telegramButton.disabled = false;
-                    telegramButton.textContent = "Get Telegram Community Link";
+                    telegramButton.textContent =
+                        "Get Telegram Community Link";
                 }
             });
 
             card.appendChild(telegramButton);
         }
 
-        // Cancellation for upcoming confirmed registrations
+        /* INTERNAL REGISTRATION: CANCELLATION */
         const eventIsUpcoming =
             event?.start_at &&
             new Date(event.start_at).getTime() > Date.now();
 
         if (
+            !isExternal &&
             registration.status === "confirmed" &&
             eventIsUpcoming
         ) {
             const cancelButton = document.createElement("button");
             cancelButton.type = "button";
-            cancelButton.className = "auth-button cancel-registration-button";
+            cancelButton.className =
+                "auth-button cancel-registration-button";
             cancelButton.textContent = "Cancel Registration";
 
             cancelButton.addEventListener("click", async () => {
@@ -232,9 +263,12 @@ async function loadRegistrations() {
 
                 try {
                     const { data: result, error: cancelError } =
-                        await supabase.rpc("cancel_event_registration", {
-                            p_event_id: registration.event_id
-                        });
+                        await supabase.rpc(
+                            "cancel_event_registration",
+                            {
+                                p_event_id: registration.event_id
+                            }
+                        );
 
                     if (cancelError) throw cancelError;
 
@@ -244,13 +278,18 @@ async function loadRegistrations() {
                         );
                     }
 
-                    alert(result.message || "Registration cancelled successfully.");
+                    alert(
+                        result.message ||
+                        "Registration cancelled successfully."
+                    );
 
                     await loadRegistrations();
-
                 } catch (error) {
                     console.error("Cancellation error:", error);
-                    alert(error.message || "Could not cancel registration.");
+                    alert(
+                        error.message ||
+                        "Could not cancel registration."
+                    );
 
                     cancelButton.disabled = false;
                     cancelButton.textContent = "Cancel Registration";
@@ -264,8 +303,8 @@ async function loadRegistrations() {
     });
 }
 
-// Refresh button
+/* REFRESH BUTTON */
 refreshButton.addEventListener("click", loadRegistrations);
 
-// Load registrations when page opens
+/* INITIAL LOAD */
 loadRegistrations();
