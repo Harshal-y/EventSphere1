@@ -233,20 +233,13 @@ function renderEvents() {
 
                     </div>
 
-
-                    <button
-
-                        class="register-button"
-
-                        type="button"
-
-                        data-event-id="${safe(event.id)}"
-
-                    >
-
-                        View & Register
-
-                    </button>
+<button
+    class="register-button"
+    type="button"
+    data-event-id="${safe(event.id)}"
+>
+    ${event.externalUrl ? "Register on External Website" : "View & Register"}
+</button>
 
                 </div>
 
@@ -350,7 +343,11 @@ async function loadEvents() {
 
             endAt: event.end_at,
 
-            capacity: event.capacity
+            capacity: event.capacity,
+
+            source: event.source,
+            
+            externalUrl: event.external_url
 
         }));
 
