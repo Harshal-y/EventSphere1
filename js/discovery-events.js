@@ -24,6 +24,9 @@ let refreshTimer = null;
 let refreshInProgress = false;
 let lastRefreshAttempt = 0;
 
+let technicalFeedEvents = [];
+let hackathonFeedEvents = [];
+
 const FALLBACK_DESIGNS = {
     technical: {
         icon: "💻",
@@ -194,10 +197,7 @@ function createEventImage(event, category) {
     const imageUrl = getEventImage(event);
 
     if (!imageUrl) {
-        wrapper.appendChild(
-            createImageFallback(event, category)
-        );
-
+        wrapper.appendChild(createImageFallback(event, category));
         return wrapper;
     }
 
@@ -229,10 +229,8 @@ function createDiscoveryCard(event, category) {
     const card = document.createElement("article");
     card.className = `event-card discovery-event-card discovery-${category}-card`;
 
-    // Event image
     const imageWrapper = createEventImage(event, category);
 
-    // Card content
     const content = document.createElement("div");
     content.className = "event-content";
 
@@ -285,7 +283,7 @@ function createDiscoveryCard(event, category) {
     return card;
 }
 
-// Display events
+// Display events in the separate automatic discovery sections
 function displayEvents(containerId, events, category) {
     const container = document.getElementById(containerId);
 
@@ -330,9 +328,7 @@ async function fetchFeed(url) {
     });
 
     if (!response.ok) {
-        throw new Error(
-            `Feed request failed: ${response.status}`
-        );
+        throw new Error(`Feed request failed: ${response.status}`);
     }
 
     const feed = await response.json();
@@ -372,9 +368,7 @@ function displayAttribution(elementId, attribution) {
 
     if (attribution.text) {
         const text = document.createElement("span");
-
         text.textContent = attribution.text;
-
         container.appendChild(text);
     }
 
@@ -398,6 +392,65 @@ function displayAttribution(elementId, attribution) {
     }
 }
 
+// Generate stable IDs for external events
+function createFeedEventId(source, event) {
+    const value = [
+        event.url || event.register_url || event.apply_url || "",
+        event.title || "",
+        event.start_date || ""
+    ].join("|");
+
+    let hash = 0;
+
+    for (let i = 0; i < value.length; i++) {
+        hash = ((hash << 5) - hash) + value.charCodeAt(i);
+        hash |= 0;
+    }
+
+    return `${source}-${Math.abs(hash)}`;
+}
+
+// Convert feed events into the main EventSphere format
+function convertFeedEvents(events, source, category) {
+    return events.map(event => {
+        const date = getEventDate(event);
+        const externalUrl = getValidEventUrl(event);
+
+        if (!externalUrl) return null;
+
+        return {
+            id: createFeedEventId(source, event),
+            title: event.title || "Untitled Event",
+            description: event.description || event.summary || "Explore this upcoming event.",
+            category,
+            venue: event.venue || event.city || "Location not specified",
+            city: event.city || "",
+            eventDate: date ? date.toISOString() : null,
+            imageUrl: getEventImage(event),
+            price: 0,
+            currency: "INR",
+            source,
+            externalUrl
+        };
+    }).filter(Boolean);
+}
+
+// Publish events to the main Discover Events section
+function publishDiscoveryEvents() {
+    const events = [
+        ...technicalFeedEvents,
+        ...hackathonFeedEvents
+    ];
+
+    window.eventSphereDiscoveryEvents = events;
+
+    window.dispatchEvent(
+        new CustomEvent("eventSphereDiscoveryUpdated", {
+            detail: { events }
+        })
+    );
+}
+
 // Load technical events
 async function loadTechnicalEvents() {
     const feed = await fetchFeed(TECH_FEED);
@@ -406,6 +459,14 @@ async function loadTechnicalEvents() {
         .filter(isUpcoming)
         .filter(isDelhiNCR)
         .slice(0, MAX_EVENTS);
+
+    technicalFeedEvents = convertFeedEvents(
+        events,
+        "technical",
+        "Technical Event"
+    );
+
+    publishDiscoveryEvents();
 
     const count = displayEvents(
         "technicalEventsGrid",
@@ -429,6 +490,14 @@ async function loadHackathons() {
         .filter(isUpcoming)
         .filter(isDelhiNCR)
         .slice(0, MAX_EVENTS);
+
+    hackathonFeedEvents = convertFeedEvents(
+        events,
+        "hackathon",
+        "Hackathon"
+    );
+
+    publishDiscoveryEvents();
 
     const count = displayEvents(
         "hackathonEventsGrid",
@@ -494,10 +563,7 @@ async function refreshDiscoveryEvents() {
         }
 
     } catch (error) {
-        console.error(
-            "Discovery refresh error:",
-            error
-        );
+        console.error("Discovery refresh error:", error);
 
     } finally {
         refreshInProgress = false;
@@ -506,15 +572,12 @@ async function refreshDiscoveryEvents() {
 
 // Start automatic discovery
 function startDiscoveryEvents() {
-
-    // Initial refresh
     refreshDiscoveryEvents();
 
     if (refreshTimer) {
         clearInterval(refreshTimer);
     }
 
-    // Refresh every 3 hours
     refreshTimer = setInterval(
         refreshDiscoveryEvents,
         REFRESH_INTERVAL
@@ -523,14 +586,12 @@ function startDiscoveryEvents() {
 
 // Refresh when user returns to website
 document.addEventListener("visibilitychange", () => {
-
     if (
         document.visibilityState === "visible" &&
         Date.now() - lastRefreshAttempt >= REFRESH_INTERVAL
     ) {
         refreshDiscoveryEvents();
     }
-
 });
 
 // Start discovery system
