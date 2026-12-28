@@ -6,9 +6,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#ffffff">
-    <meta name="description" content="Discover music events, technical conferences, workshops and hackathons across Delhi NCR.">
-
     <title>EventSphere | Discover Events</title>
 
     <link rel="stylesheet" href="style.css">
@@ -23,34 +20,31 @@
         EventSphere
     </a>
 
-    <nav>
-        <a href="#discover">Discover</a>
-        <a href="#automatic-events">Explore Categories</a>
-        <a href="#about">About</a>
+	<nav>
+    <a href="#discover">Discover</a>
+    <a href="#automatic-events">Explore Categories</a>
+    <a href="#about">About</a>
     </nav>
 
-    <div class="auth-nav" id="authNav">
+	<!-- Authentication buttons -->
+	<div class="auth-nav" id="authNav">
+	    <a href="login.html" class="auth-nav-button signin-button">
+	        Sign In
+	    </a>
 
-        <a href="login.html" class="auth-nav-button signin-button">
-            Sign In
-        </a>
+	    <a href="signup.html" class="auth-nav-button signup-button">
+	        Sign Up
+	    </a>
+	</div>
 
-        <a href="signup.html" class="auth-nav-button signup-button">
-            Sign Up
-        </a>
-
-    </div>
-
-    <a href="#discover" class="nav-button">
-        Explore Events
-    </a>
+	<a href="#discover" class="nav-button">
+	    Explore Events
+	</a>
 
 </header>
 
 
 <main>
-
-    <!-- HERO SECTION -->
 
     <section class="hero">
 
@@ -79,17 +73,9 @@
         <div class="hero-visual">
 
             <div class="visual-card">
-
                 <span>MAKE IT HAPPEN</span>
-
-                <h2>
-                    Meet.<br>
-                    Build.<br>
-                    Belong.
-                </h2>
-
+                <h2>Meet.<br>Build.<br>Belong.</h2>
                 <div class="visual-dot"></div>
-
             </div>
 
             <div class="floating-tag tag-one">
@@ -105,20 +91,14 @@
     </section>
 
 
-    <!-- MAIN EVENT DISCOVERY -->
-
     <section class="discover-section" id="discover">
 
         <div class="section-heading">
 
             <div>
                 <span class="section-tag">THE EVENT RADAR</span>
-
                 <h2>Discover Events</h2>
-
-                <p>
-                    Find something worth showing up for.
-                </p>
+                <p>Find something worth showing up for.</p>
             </div>
 
         </div>
@@ -133,14 +113,12 @@
             >
 
             <select id="categoryFilter">
-
                 <option value="all">All Categories</option>
                 <option value="Technology">Technology</option>
                 <option value="Hackathon">Hackathon</option>
                 <option value="Music">Music</option>
                 <option value="Business">Business</option>
                 <option value="Workshop">Workshop</option>
-
             </select>
 
         </div>
@@ -155,188 +133,102 @@
         </div>
 
     </section>
+	
+<!-- AUTOMATIC EVENT DISCOVERY -->
+
+<section class="automatic-discovery" id="automatic-events">
+
+    <div class="section-heading">
+        <div>
+            <span class="section-tag">POWERED BY LIVE EVENT FEEDS</span>
+            <h2>Explore What's Happening</h2>
+            <p>Discover upcoming experiences across Delhi NCR.</p>
+        </div>
+    </div>
+
+    
+<!-- MUSIC EVENTS -->
+
+<div class="discovery-category">
+    <div class="discovery-heading">
+        <div>
+            <span class="section-tag">LIVE & ENTERTAINMENT</span>
+            <h3>Music Events</h3>
+            <p>Concerts, gigs and music festivals.</p>
+        </div>
+        <span class="discovery-count">Up to 8 events</span>
+    </div>
+
+    <div id="musicEventsGrid" class="event-grid">
+        <div
+            data-city2go-widget
+            data-city="delhi"
+            data-n="8"
+            data-category="music"
+            data-theme="light">
+        </div>
+    </div>
+
+    <script src="https://delhi2go.in/widget.js" async></script>
+
+    <div id="musicAttribution" class="discovery-attribution"></div>
+	</div>
 
 
-    <!-- AUTOMATIC EVENT DISCOVERY -->
+    <!-- TECHNICAL EVENTS -->
 
-    <section class="automatic-discovery" id="automatic-events">
-
-        <div class="section-heading">
-
+    <div class="discovery-category">
+        <div class="discovery-heading">
             <div>
-
-                <span class="section-tag">
-                    POWERED BY LIVE EVENT FEEDS
-                </span>
-
-                <h2>Explore What's Happening</h2>
-
-                <p>
-                    Discover upcoming experiences across Delhi NCR.
-                </p>
-
+                <span class="section-tag">TECH & INNOVATION</span>
+                <h3>Technical Events</h3>
+                <p>Workshops, conferences and developer meetups.</p>
             </div>
-
+            <span class="discovery-count">Up to 6 events</span>
         </div>
 
-
-        <!-- MUSIC EVENTS -->
-
-        <div class="discovery-category">
-
-            <div class="discovery-heading">
-
-                <div>
-
-                    <span class="section-tag">
-                        LIVE & ENTERTAINMENT
-                    </span>
-
-                    <h3>Music Events</h3>
-
-                    <p>
-                        Concerts, gigs and music festivals.
-                    </p>
-
-                </div>
-
-                <span class="discovery-count">
-                    Up to 8 events
-                </span>
-
-            </div>
-
-
-            <div id="musicEventsGrid" class="event-grid">
-
-                <div
-                    data-city2go-widget
-                    data-city="delhi"
-                    data-n="8"
-                    data-category="music"
-                    data-theme="light">
-                </div>
-
-            </div>
-
-            <div
-                id="musicAttribution"
-                class="discovery-attribution">
-            </div>
-
+        <div id="technicalEventsGrid" class="event-grid">
+            <div class="loading">Loading technical events...</div>
         </div>
 
+        <div id="technicalAttribution" class="discovery-attribution"></div>
+    </div>
 
-        <!-- TECHNICAL EVENTS -->
+    <!-- HACKATHONS -->
 
-        <div class="discovery-category">
-
-            <div class="discovery-heading">
-
-                <div>
-
-                    <span class="section-tag">
-                        TECH & INNOVATION
-                    </span>
-
-                    <h3>Technical Events</h3>
-
-                    <p>
-                        Workshops, conferences and developer meetups.
-                    </p>
-
-                </div>
-
-                <span class="discovery-count">
-                    Up to 6 events
-                </span>
-
+    <div class="discovery-category">
+        <div class="discovery-heading">
+            <div>
+                <span class="section-tag">BUILD & COMPETE</span>
+                <h3>Hackathons</h3>
+                <p>Build projects, compete and win opportunities.</p>
             </div>
-
-
-            <div id="technicalEventsGrid" class="event-grid">
-
-                <div class="loading">
-                    Loading technical events...
-                </div>
-
-            </div>
-
-            <div
-                id="technicalAttribution"
-                class="discovery-attribution">
-            </div>
-
+            <span class="discovery-count">Up to 6 events</span>
         </div>
 
-
-        <!-- HACKATHONS -->
-
-        <div class="discovery-category">
-
-            <div class="discovery-heading">
-
-                <div>
-
-                    <span class="section-tag">
-                        BUILD & COMPETE
-                    </span>
-
-                    <h3>Hackathons</h3>
-
-                    <p>
-                        Build projects, compete and win opportunities.
-                    </p>
-
-                </div>
-
-                <span class="discovery-count">
-                    Up to 6 events
-                </span>
-
-            </div>
-
-
-            <div id="hackathonEventsGrid" class="event-grid">
-
-                <div class="loading">
-                    Loading hackathons...
-                </div>
-
-            </div>
-
-            <div
-                id="hackathonAttribution"
-                class="discovery-attribution">
-            </div>
-
+        <div id="hackathonEventsGrid" class="event-grid">
+            <div class="loading">Loading hackathons...</div>
         </div>
 
+        <div id="hackathonAttribution" class="discovery-attribution"></div>
+    </div>
 
-        <p
-            id="discoveryLastUpdated"
-            class="discovery-updated">
-            Event feeds will refresh automatically.
-        </p>
+    <p id="discoveryLastUpdated" class="discovery-updated">
+        Event feeds will refresh automatically.
+    </p>
 
-    </section>
+</section>
 
-
-    <!-- COMMUNITY SECTION -->
 
     <section class="community-section" id="about">
 
         <div>
-
-            <span class="section-tag">
-                MORE THAN A TICKET
-            </span>
+            <span class="section-tag">MORE THAN A TICKET</span>
 
             <h2>
                 Go together.<br>
                 Make it memorable.
             </h2>
-
         </div>
 
         <p>
@@ -350,22 +242,16 @@
 </main>
 
 
-<!-- FOOTER -->
-
 <footer>
 
     <div class="footer-content">
 
         <a href="/" class="logo">
-
             <span class="logo-icon">E</span>
             EventSphere
-
         </a>
 
-        <p>
-            Discover. Connect. Experience.
-        </p>
+        <p>Discover. Connect. Experience.</p>
 
     </div>
 
@@ -379,21 +265,11 @@
     <div class="modal-header">
 
         <div>
-
-            <span class="section-tag">
-                SAVE YOUR SPOT
-            </span>
-
-            <h2 id="modalEventTitle">
-                Event Registration
-            </h2>
-
+            <span class="section-tag">SAVE YOUR SPOT</span>
+            <h2 id="modalEventTitle">Event Registration</h2>
         </div>
 
-        <button
-            id="closeDialog"
-            class="close-button"
-            type="button">
+        <button id="closeDialog" class="close-button">
             ×
         </button>
 
@@ -407,9 +283,7 @@
             id="eventId"
         >
 
-
         <label>
-
             Full Name
 
             <input
@@ -420,12 +294,10 @@
                 required
                 maxlength="120"
             >
-
         </label>
 
 
         <label>
-
             Email Address
 
             <input
@@ -436,40 +308,24 @@
                 required
                 maxlength="254"
             >
-
         </label>
 
 
-        <button
-            type="submit"
-            class="primary-button full-button">
-
+        <button type="submit" class="primary-button full-button">
             Confirm Registration
-
         </button>
 
     </form>
 
 
-    <div
-        id="registrationResult"
-        class="result-message"
-        hidden>
-    </div>
+    <div id="registrationResult" class="result-message" hidden></div>
 
 </dialog>
 
 
-<!-- SCRIPTS -->
-
-<script src="https://delhi2go.in/widget.js" async></script>
-
 <script type="module" src="app.js"></script>
-
 <script type="module" src="js/auth-nav.js"></script>
-
 <script type="module" src="js/discovery-events.js"></script>
 
 </body>
-
 </html>
